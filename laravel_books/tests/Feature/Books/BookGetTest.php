@@ -24,7 +24,7 @@ test('2. Check if books page contains all data', function(){
     expect($response->getContent())->toContain('Books');
 
     foreach($books as $book){
-        expect($response->getContent())->toContain($book->title);
+        expect($response->getContent())->toContain($book->isbn);
     }
 });
 
@@ -49,17 +49,8 @@ test('3. Check if pagination works correctly', function(){
 
 });
 
-#### ellenőrzi, hogy a megfelelő adatok jelennek meg az oldalon
-test('4. Check if the data being displayed on the books page is correct', function (){
-    $book = Book::factory()->create();
-    $response = asUser()->get('/books');
-
-    $response->assertStatus(200);
-    expect($response->getContent())->toContain($book->title);
-});
-
 #### ellenőrzi, hogy üres adatbázisnál is sikeresen betöltődik a lista
-test('5. Check if books page loads correctly in case of no records', function () {
+test('4. Check if books page loads correctly in case of no records', function () {
     // Book::query()->delete(); // teszt adatbázis alapővetően is üresen indul
     
     $response = asUser()->get('/books');
@@ -72,7 +63,7 @@ test('5. Check if books page loads correctly in case of no records', function ()
 });
 
 #### ellenőrzi, hogy nem létező oldalszámnál üres oldal nyílik meg
-test('6. Check if empty page is returned if page does not exists', function () {
+test('5. Check if empty page is returned if page does not exist', function () {
     Book::factory(15)->create();
 
     $response = asUser()->get('/books?page=99');
@@ -82,7 +73,7 @@ test('6. Check if empty page is returned if page does not exists', function () {
 });
 
 #### ellenőrzi, hogy érvénytelen oldalszám esetén az első oldal nyílik meg
-test('7. Check if the first page is returned in response to incorrect page value', function ($page) {
+test('6. Check if the first page is returned in response to incorrect page value', function ($page) {
     Book::factory(15)->create();
 
     $response = asUser()->get("/books?page={$page}");

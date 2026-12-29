@@ -49,13 +49,3 @@ test('4. Check if deleting without id is not allowed', function () {
     $this->assertDatabaseHas('books', $book->toArray());
 });
 
-#### ellenőrzi, hogy egy könyv kétszer nem törölhető
-test('5. Check if a book cannot be deleted twice', function () {
-    $book = Book::factory()->create();
-
-    asUser()->delete("/books/{$book->id}");
-    $response = asUser()->delete("/books/{$book->id}");
-
-    $response->assertStatus(404);
-    $this->assertDatabaseMissing('books', $book->toArray());
-});

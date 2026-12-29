@@ -41,14 +41,14 @@ test('3. Check if all data of the book is displayed', function () {
 
 #### ellenőrzi, hogy másik könyv adatai nem jelennek meg
 test('4. Check if other books are not displayed', function () {
-    $book = Book::factory()->create(['title' => 'Kert konyv']);
-    Book::factory()->create(['title' => 'Masik konyv']);
+    $book = Book::factory()->create(['isbn' => '0123456789012']);
+    Book::factory()->create(['isbn' => '9876543210987']);
 
     $response = asUser()->get("/books/{$book->id}");
 
     $response->assertStatus(200);
-    $response->assertSee('Kert konyv')
-        ->assertDontSee('Masik konyv');
+    $response->assertSee('0123456789012')
+        ->assertDontSee('9876543210987');
 });
 
 #### ellenőrzi, hogy rossz azonosítóra a 404-es hibaoldal jelenik meg
