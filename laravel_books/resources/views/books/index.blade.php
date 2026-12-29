@@ -19,7 +19,7 @@
                     </div>
                     <div class="bk-title">{{ $book->title }}</div>
                     <div class="bk-muted">{{ $book->author }}</div>
-                    <div class="bk-muted">{{ $book->published_year }} · {{ $book->pages }} pages</div>
+                    <div class="bk-muted">{{ $book->published_year }} · {{ $book->pages }} pages  · ISBN : {{ $book->isbn }} </div>
                     <div class="bk-actions">
                         <a class="bk-btn" href="{{ route('books.show', $book) }}">Show</a>
                         <a class="bk-btn" href="{{ route('books.edit', $book) }}">Edit</a>
