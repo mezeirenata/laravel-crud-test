@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 /*
 |--------------------------------------------------------------------------
@@ -13,8 +15,8 @@ use App\Models\User;
 |
 */
 
-pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class) //tiszta db-ről kezd
     ->in('Feature');
 
 /*
@@ -45,6 +47,42 @@ expect()->extend('toBeOne', function () {
 function asUser()
 {
     $user = User::factory()->create();
- 
-    return test()->actingAs($user);
+    return test()->actingAs($user); //a teszt kérései a bejelentkezett felhasználóként futnak majd
 }
+
+//hogyan néz ki egy érvényes könyvadat + nem kell minden egyes esetben külön begépelni a könyv összes adatát
+function validBookData(array $overrides = []): array
+{
+    return array_merge([ //az array_merge miatt az overridesban megadott értékek felülírják az alapértékeket
+        'title' => 'The Little Prince',
+        'author' => 'Antoine de Saint-Exupery',
+        'isbn' => '9780156012195',
+        'published_year' => 1943,
+        'pages' => 96,
+        'description' => 'A story about a young prince.',
+    ], $overrides);
+}
+
+// '<eset neve>' => ['<ellenőrizendő mező neve>', <neki szánt hibás érték>]
+// StoreBookRequest.php alapjan
+dataset('invalidBookInput', [
+    'title is required' => ['title', ''],
+    'title is too short' => ['title', 'A'],
+    'title is too long' => ['title', str_repeat('T', 256)],
+    'author is required' => ['author', ''],
+    'author is too short' => ['author', 'AB'],
+    'author is too long' => ['author', str_repeat('A', 256)],
+    'ISBN is required' => ['isbn', ''],
+    'ISBN must contain only digits' => ['isbn', '978ABC5678901'],
+    'ISBN must contain 13 digits' => ['isbn', '123456789012'],
+    'ISBN must be unique' => ['isbn', '9780000000001'],
+    'published year is required' => ['published_year', ''],
+    'published year must be an integer' => ['published_year', 'not a year'],
+    'published year is too old' => ['published_year', 1449],
+    'published year cannot be in the future' => ['published_year', ((int) date('Y')) + 1],
+    'page count is required' => ['pages', ''],
+    'page count must be an integer' => ['pages', 'not a number'],
+    'page count must be positive' => ['pages', 0],
+    'page count cannot exceed 5000' => ['pages', 5001],
+    'description is too long' => ['description', str_repeat('D', 1001)],
+]);
